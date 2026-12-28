@@ -75,11 +75,14 @@ case "$1" in
 			fi
 
 
+			EXTRASSTREAM="CAM$COUNTER""VLCEXTRAS_STREAM"
+			EXTRASSTREAM=${!EXTRASSTREAM:+,${!EXTRASSTREAM}}
+
+			TRANSCODEOPTIONS=""
 			if [[ ${!TRANSCODE} -eq "1" ]]; then
 				LOGINF "Stream will be transcoded."
 				VB="CAM$COUNTER""VIDEOBITRATE"
 				FPS="CAM$COUNTER""VIDEOFRAMERATE"
-				EXTRASFEED=",""CAM$COUNTER""EXTRAS_FEED"
 				WIDTH="CAM$COUNTER""VIDEOWIDTH"
 				if [ ! ${!WIDTH} ]; then
 					WIDTH=""
@@ -92,16 +95,18 @@ case "$1" in
 				else
 					HEIGHT=",height=${!HEIGHT}"
 				fi
-				TRANSCODEOPTIONS="transcode{threads=2,acodec=none,vcodec=MJPG,vb=${!VB},scale=1${WIDTH}${HEIGHT},fps=${!FPS}}:"
+				EXTRASTRANSCODE="CAM$COUNTER""VLCEXTRAS_TRANSCODE"
+				EXTRASTRANSCODE=${!EXTRASTRANSCODE:+,${!EXTRASTRANSCODE}}
+				TRANSCODEOPTIONS="transcode{threads=2,acodec=none,vcodec=MJPG,vb=${!VB},scale=1${WIDTH}${HEIGHT},fps=${!FPS}${EXTRASTRANSCODE}}:"
 				LOGINF "Transcode Options are: ${TRANSCODEOPTIONS}"
 			fi
 			if [ $UID -eq 0 ]; then
 				chown -R loxberry:loxberry $LOGDIR/*
-				LOGINF "CMD: su loxberry -c \"cvlc -I dummy -v${DEBUG} -R ${!CAMURL} --sout='#${TRANSCODEOPTIONS}std{access=http{${MJPEGAUTHLOG}mime=multipart/x-mixed-replace;boundary=--7b3cc56e5f51db803f790dad720ed50a},mux=mpjpeg,dst=:${HTTPPORT}/cam${COUNTER}.mjpg}' --sout-keep >> ${FILENAME} 2>&1 &\""
-				su loxberry -c "cvlc -I dummy -v${DEBUG} -R ${!CAMURL} --sout='#${TRANSCODEOPTIONS}std{access=http{${MJPEGAUTH}mime=multipart/x-mixed-replace;boundary=--7b3cc56e5f51db803f790dad720ed50a},mux=mpjpeg,dst=:${HTTPPORT}/cam${COUNTER}.mjpg}' --sout-keep >> ${FILENAME} 2>&1 &"
+				LOGINF "CMD: su loxberry -c \"cvlc -I dummy -v${DEBUG} -R ${!CAMURL} --sout='#${TRANSCODEOPTIONS}std{access=http{${MJPEGAUTHLOG}mime=multipart/x-mixed-replace;boundary=--7b3cc56e5f51db803f790dad720ed50a},mux=mpjpeg,dst=:${HTTPPORT}/cam${COUNTER}.mjpg${EXTRASSTREAM}}' --sout-keep >> ${FILENAME} 2>&1 &\""
+				su loxberry -c "cvlc -I dummy -v${DEBUG} -R ${!CAMURL} --sout='#${TRANSCODEOPTIONS}std{access=http{${MJPEGAUTH}mime=multipart/x-mixed-replace;boundary=--7b3cc56e5f51db803f790dad720ed50a},mux=mpjpeg,dst=:${HTTPPORT}/cam${COUNTER}.mjpg${EXTRASSTREAM}}' --sout-keep >> ${FILENAME} 2>&1 &"
 			else
-				LOGINF "cvlc -I dummy -v${DEBUG} -R ${!CAMURL} --sout='#${TRANSCODEOPTIONS}std{access=http{${MJPEGAUTHLOG}mime=multipart/x-mixed-replace;boundary=--7b3cc56e5f51db803f790dad720ed50a},mux=mpjpeg,dst=:${HTTPPORT}/cam${COUNTER}.mjpg}' --sout-keep >> ${FILENAME} 2>&1 &"
-				cvlc -I dummy -v${DEBUG} -R ${!CAMURL} --sout="#${TRANSCODEOPTIONS}std{access=http{${MJPEGAUTH}mime=multipart/x-mixed-replace;boundary=--7b3cc56e5f51db803f790dad720ed50a},mux=mpjpeg,dst=:${HTTPPORT}/cam${COUNTER}.mjpg}" --sout-keep >> ${FILENAME} 2>&1 &
+				LOGINF "cvlc -I dummy -v${DEBUG} -R ${!CAMURL} --sout='#${TRANSCODEOPTIONS}std{access=http{${MJPEGAUTHLOG}mime=multipart/x-mixed-replace;boundary=--7b3cc56e5f51db803f790dad720ed50a},mux=mpjpeg,dst=:${HTTPPORT}/cam${COUNTER}.mjpg${EXTRASSTREAM}}' --sout-keep >> ${FILENAME} 2>&1 &"
+				cvlc -I dummy -v${DEBUG} -R ${!CAMURL} --sout="#${TRANSCODEOPTIONS}std{access=http{${MJPEGAUTH}mime=multipart/x-mixed-replace;boundary=--7b3cc56e5f51db803f790dad720ed50a},mux=mpjpeg,dst=:${HTTPPORT}/cam${COUNTER}.mjpg${EXTRASSTREAM}}" --sout-keep >> ${FILENAME} 2>&1 &
 			fi
 		fi
          	let COUNTER=COUNTER+1 

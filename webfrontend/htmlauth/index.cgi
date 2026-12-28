@@ -400,6 +400,12 @@ EOF
 		} else {
 			$cfg->param("CAM$i.IMAGEHEIGHT", "");
 		}
+		foreach my $extras ("stream", "transcode") {
+			my $value = ${"R::cam$i" . "extras$extras"};
+			$value =~ s/[^A-Za-z0-9_=,.:+\/{}-]//g; # Will be used in a shell script
+			$value =~ s/^,+|,+$//g;
+			$cfg->param("CAM$i.VLCEXTRAS_" . uc($extras), $value);
+		}
 	}
 	
 	# Save all
