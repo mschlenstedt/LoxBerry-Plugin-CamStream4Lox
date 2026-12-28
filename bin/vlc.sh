@@ -39,6 +39,7 @@ case "$1" in
 	fi
 
 	# VLC
+	# (--sout-avcodec-strict=-1: needed to encode MJPEG with ffmpeg 5 and newer, Debian 12+)
 	LOGINF "Starting VLC..."
 
 	COUNTER=1
@@ -102,11 +103,11 @@ case "$1" in
 			fi
 			if [ $UID -eq 0 ]; then
 				chown -R loxberry:loxberry $LOGDIR/*
-				LOGINF "CMD: su loxberry -c \"cvlc -I dummy -v${DEBUG} -R ${!CAMURL} --sout='#${TRANSCODEOPTIONS}std{access=http{${MJPEGAUTHLOG}mime=multipart/x-mixed-replace;boundary=--7b3cc56e5f51db803f790dad720ed50a},mux=mpjpeg,dst=:${HTTPPORT}/cam${COUNTER}.mjpg${EXTRASSTREAM}}' --sout-keep >> ${FILENAME} 2>&1 &\""
-				su loxberry -c "cvlc -I dummy -v${DEBUG} -R ${!CAMURL} --sout='#${TRANSCODEOPTIONS}std{access=http{${MJPEGAUTH}mime=multipart/x-mixed-replace;boundary=--7b3cc56e5f51db803f790dad720ed50a},mux=mpjpeg,dst=:${HTTPPORT}/cam${COUNTER}.mjpg${EXTRASSTREAM}}' --sout-keep >> ${FILENAME} 2>&1 &"
+				LOGINF "CMD: su loxberry -c \"cvlc -I dummy -v${DEBUG} -R ${!CAMURL} --sout-avcodec-strict=-1 --sout='#${TRANSCODEOPTIONS}std{access=http{${MJPEGAUTHLOG}mime=multipart/x-mixed-replace;boundary=--7b3cc56e5f51db803f790dad720ed50a},mux=mpjpeg,dst=:${HTTPPORT}/cam${COUNTER}.mjpg${EXTRASSTREAM}}' --sout-keep >> ${FILENAME} 2>&1 &\""
+				su loxberry -c "cvlc -I dummy -v${DEBUG} -R ${!CAMURL} --sout-avcodec-strict=-1 --sout='#${TRANSCODEOPTIONS}std{access=http{${MJPEGAUTH}mime=multipart/x-mixed-replace;boundary=--7b3cc56e5f51db803f790dad720ed50a},mux=mpjpeg,dst=:${HTTPPORT}/cam${COUNTER}.mjpg${EXTRASSTREAM}}' --sout-keep >> ${FILENAME} 2>&1 &"
 			else
-				LOGINF "cvlc -I dummy -v${DEBUG} -R ${!CAMURL} --sout='#${TRANSCODEOPTIONS}std{access=http{${MJPEGAUTHLOG}mime=multipart/x-mixed-replace;boundary=--7b3cc56e5f51db803f790dad720ed50a},mux=mpjpeg,dst=:${HTTPPORT}/cam${COUNTER}.mjpg${EXTRASSTREAM}}' --sout-keep >> ${FILENAME} 2>&1 &"
-				cvlc -I dummy -v${DEBUG} -R ${!CAMURL} --sout="#${TRANSCODEOPTIONS}std{access=http{${MJPEGAUTH}mime=multipart/x-mixed-replace;boundary=--7b3cc56e5f51db803f790dad720ed50a},mux=mpjpeg,dst=:${HTTPPORT}/cam${COUNTER}.mjpg${EXTRASSTREAM}}" --sout-keep >> ${FILENAME} 2>&1 &
+				LOGINF "cvlc -I dummy -v${DEBUG} -R ${!CAMURL} --sout-avcodec-strict=-1 --sout='#${TRANSCODEOPTIONS}std{access=http{${MJPEGAUTHLOG}mime=multipart/x-mixed-replace;boundary=--7b3cc56e5f51db803f790dad720ed50a},mux=mpjpeg,dst=:${HTTPPORT}/cam${COUNTER}.mjpg${EXTRASSTREAM}}' --sout-keep >> ${FILENAME} 2>&1 &"
+				cvlc -I dummy -v${DEBUG} -R ${!CAMURL} --sout-avcodec-strict=-1 --sout="#${TRANSCODEOPTIONS}std{access=http{${MJPEGAUTH}mime=multipart/x-mixed-replace;boundary=--7b3cc56e5f51db803f790dad720ed50a},mux=mpjpeg,dst=:${HTTPPORT}/cam${COUNTER}.mjpg${EXTRASSTREAM}}" --sout-keep >> ${FILENAME} 2>&1 &
 			fi
 		fi
          	let COUNTER=COUNTER+1 
